@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Help</title>
+    <link rel="stylesheet" href="styles/nav.css" />
+        <style>
+        body{
+            margin: 0;
+            padding: 0;
+            background-color: beige;
+            color: rgb(0, 0, 0);
+            font-family: Verdana, Geneva, Tahoma, sans-serif;
+        }
+        .privacy{
+            margin-left: 5%;
+            margin-top: 5%;
+        }
+
+        p{
+            font-size: 1rem;
+        }
+        h1{
+            margin-top: 2%;
+        }
+        h2{
+            font-size: 1.12rem;
+        }
+
+        .main{
+            animation: slide-up 0.5s ease-in-out;
+        }
+
+        @keyframes slide-up {
+        from {
+            transform: translateY(100%);
+        }
+        to {
+            transform: translateY(0);
+        }
+        }
+    </style>
+  </head>
+  <header>
+    <h1 style="text-align: center">Help Center</h1>
+  </header>
+
+  <body style="color: rgb(0, 0, 0); background-color: beige">
+    <img style="margin-left: 100%" src="" alt="" />
+    <h1>Getting Started</h1>
+    <ol>
+      <li>
+        <h2>Creating an Account</h2>
+      </li>
+      <ul>
+        <li>To book a cab, you need to create an account.</li>
+        <li>Visit the<a href="signup.html"> Sign-Up</a> Page to register.</li>
+        <li>Fill in the required information and click "Sign Up."</li>
+        <li>
+          Check your email for a confirmation link and activate your account.
+        </li>
+      </ul>
+      <li>
+        <h2>Logging In</h2>
+      </li>
+      <ul>
+        <li>Go to the <a href="login.html">Login Page</a> .</li>
+        <li>Enter your email and password.</li>
+        <li>Click "Log In" to access your account.</li>
+      </ul>
+      <li>
+        <h2>Technical Support</h2>
+      </li>
+      <ol>
+        <li>
+          <h3>Browser Compatibility</h3>
+        </li>
+        <ul>
+          <li>
+            Our website is optimized for the latest versions of Chrome, Firefox,
+            Safari, and Edge.
+          </li>
+        </ul>
+      </ol>
+      <li>
+        <h2>Frequently Asked Questions (FAQs)</h2>
+      </li>
+      <ol>
+        <li>
+          <h3>How do I contact customer support?</h3>
+        </li>
+        <ul>
+          <li>Visit the <a href="">Contact Us</a> page for assistance.</li>
+          <li>You can also email us at support@yourwebsite.com.</li>
+        </ul>
+        <li>
+          <h3>Is my payment information secure?</h3>
+        </li>
+        <ul>
+          <li>
+            Yes, we use industry-standard encryption to secure your payment
+            information.
+          </li>
+        </ul>
+        <li>
+          <h3>What if my cab is late?</h3>
+        </li>
+        <ul>
+          <li>
+            Contact your driver directly using the provided contact details.
+          </li>
+        </ul>
+      </ol>
+      <li>
+        <h2>Account Management</h2>
+      </li>
+      <ol>
+        <li>
+          <h3>Profile Settings</h3>
+        </li>
+        <ul>
+          <li>
+            Update your profile information on the
+            <a href=""> Profile page</a> .
+          </li>
+          <li>Add or change your profile picture.</li>
+        </ul>
+        <li>
+          <h3>Changing Password</h3>
+        </li>
+        <ul>
+          <li>
+            To change your password, go to <a href=""> Account Settings</a>.
+          </li>
+          <li>Click on "Change Password" and follow the instructions.</li>
+        </ul>
+      </ol>
+      <li><h2>Safety and Security</h2></li>
+      <ol>
+        <li><h3>Safety Tips</h3></li>
+
+        <ul>
+          <li>
+            Always verify the details of your driver and cab before boarding.
+          </li>
+        </ul>
+
+        <li><h3>Secure Transactions</h3></li>
+        <ul>
+          <li>
+            Your payment information is securely processed through our trusted
+            payment gateway.
+          </li>
+          <li>We do not store your credit card details on our servers.</li>
+        </ul>
+      </ol>
+      <li><h2>Legal Information</h2></li>
+      <ol>
+        <li><h3>Terms of Service</h3></li>
+        <ul>
+          <li>
+            Read our<a href="Terms of Services.html"> Terms of Service</a> for a
+            detailed understanding of our policies.
+          </li>
+          <li>By using our platform, you agree to abide by these terms.</li>
+        </ul>
+        <li><h3>Privacy Policy</h3></li>
+        <ul>
+          <li>
+            Learn how we handle your data in our
+            <a href="Privacy.html"> Privacy Policy</a>.
+          </li>
+          <li>We prioritize the security and privacy of your information.</li>
+        </ul>
+      </ol>
+    </ol>
+  </body>
+
+  <script>
+    fetch("navbar.html")
+      .then((response) => response.text())
+      .then((data) => {
+        document.body.insertAdjacentHTML("afterbegin", data);
+      });
+  </script>
+  <script>
+    function ShowSidebar() {
+      const sidebar = document.querySelector(".sidebar");
+      sidebar.style.display = "flex";
+    }
+
+    function HideSidebar() {
+      const sidebar = document.querySelector(".sidebar");
+      sidebar.style.display = "none";
+    }
+  </script>
+</html>

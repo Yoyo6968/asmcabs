@@ -1,0 +1,1 @@
+random.randint(100, 1000)  

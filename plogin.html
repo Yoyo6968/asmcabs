@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASMcabs</title>
+    <link rel="stylesheet" href="styles/psignup.css">
+</head>
+<body>
+    <a href="booking.html"></a>
+    <div class="splt-scrn">
+        <div class="left">
+            <section class="txt">
+                <h1>Welcome Back, Rider!</h1>
+                <p>"City of Dreams, Rides of Reality: Your Mumbai Cab Adventure Continues!"</p>
+            </section>
+        </div>
+ 
+        <div class="right">
+            <form action="plogin.php" method="post" id="plogin">
+                <section class="txt">
+                    <h2>Log In</h2>
+                    <div class="login-container">
+                        <p>Don’t have an account? <a href="psignup.html"><strong>Sign Up</strong></a></p>
+                    </div>
+                </section>
+ 
+                <div class="input-container email">
+                    <label for="email">Email</label>
+                    <input type="email" name="email" id="email" required>
+                </div>
+ 
+                <div class="input-container     word">
+                    <label for="password">Password</label>
+                    <input type="password" name="password" id="password" required>
+                </div>
+ 
+                <button style="cursor: pointer;" class="sign-btn" type="submit">Login</button>
+ 
+                <section class="txt doc">
+                    <p><span class="pol">By continuing, you agree to accept our <br> <a href="privacy.html">Privacy Policy</a> &amp; <a href="#">Terms of Service</a></span></p>
+                </section>
+            </form>
+        </div>
+    </div>
+</body>
+<script>
+    fetch('navbar.html')
+        .then(response => response.text())
+        .then(data => {
+            document.body.insertAdjacentHTML('afterbegin', data);
+        });
+</script>
+<script>
+    function ShowSidebar(){
+        const sidebar = document.querySelector('.sidebar')
+        sidebar.style.display='flex'
+    }
+ 
+    function HideSidebar(){
+        const sidebar = document.querySelector('.sidebar')
+        sidebar.style.display='none'
+    }    
+</script>
+</html>

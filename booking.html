@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cab Booking</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.min.js"></script>
+  <style>
+    #map { height: 400px; margin-bottom: 10px; }
+    #rideOptions, #searchingMsg, #passengerFoundMsg { display: none; margin-top: 10px; }
+    .ride-option { cursor: pointer; padding: 10px; margin: 5px; border: 1px solid #aaa; border-radius: 5px; display: inline-block; }
+  </style>
+</head>
+<body>
+  <h2>Book Your Ride</h2>
+  <form id="form">
+    <input type="text" id="start" placeholder="Enter Pickup Location" required>
+    <input type="text" id="end" placeholder="Enter Drop Location" required>
+    <button type="submit" id="proceedBtn">Proceed</button>
+  </form>
+
+  <div id="map"></div>
+
+  <div id="rideOptions">
+    <h3>Select a Ride</h3>
+    <div class="ride-option">Auto - ₹<span id="autorickshawPrice"></span></div>
+    <div class="ride-option">Taxi - ₹<span id="taxiPrice"></span></div>
+    <div class="ride-option">Sedan - ₹<span id="sedanPrice"></span></div>
+    <div class="ride-option">Hatchback - ₹<span id="hatchbackPrice"></span></div>
+    <div class="ride-option">SUV - ₹<span id="suvPrice"></span></div>
+  </div>
+
+  <div id="searchingMsg"><h3>Searching for Drivers...</h3></div>
+  <div id="passengerFoundMsg"><h3>Driver Found! Ride Booked 🎉</h3></div>
+
+  <script>
+    // ✅ FIXED zoom level (integer, not float)
+    const map = L.map('map').setView([19.0760, 72.8777], 11);
+    map.scrollWheelZoom.disable();
+
+    const tileurl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+    const attribution = '&copy; <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>';
+    L.tileLayer(tileurl, { attribution }).addTo(map);
+
+    const routingControl = L.Routing.control({
+      waypoints: [L.latLng(0, 0), L.latLng(0, 0)],
+      router: new L.Routing.osrmv1({ serviceUrl: 'https://router.project-osrm.org/route/v1' }),
+      routeWhileDragging: true,
+      show: false,
+      createMarker: function(i, waypoint) {
+        return L.marker(waypoint.latLng);
+      },
+      lineOptions: { styles: [{ color: '#3388ff', opacity: 0.7, weight: 5 }] }
+    }).addTo(map);
+
+    let sourceText = "", destinationText = "", passengerId = 1; // Dummy ID for demo
+    let rideRequestId = null;
+    let pollingInterval = null;
+
+    document.getElementById('form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      sourceText = document.getElementById('start').value;
+      destinationText = document.getElementById('end').value;
+
+      fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${sourceText}`)
+        .then(res => res.json())
+        .then(startData => {
+          const startLat = parseFloat(startData[0].lat);
+          const startLon = parseFloat(startData[0].lon);
+          fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${destinationText}`)
+            .then(res => res.json())
+            .then(endData => {
+              const endLat = parseFloat(endData[0].lat);
+              const endLon = parseFloat(endData[0].lon);
+
+              routingControl.setWaypoints([L.latLng(startLat, startLon), L.latLng(endLat, endLon)]);
+              map.fitBounds([[startLat, startLon], [endLat, endLon]]);
+              document.getElementById('proceedBtn').style.display = 'none';
+              document.getElementById('rideOptions').style.display = 'block';
+
+              const distance = calculateDistance(startLat, startLon, endLat, endLon);
+              document.getElementById('autorickshawPrice').textContent = Math.floor(calculatePrice(distance, 20));
+              document.getElementById('taxiPrice').textContent = Math.floor(calculatePrice(distance, 25));
+              document.getElementById('sedanPrice').textContent = Math.floor(calculatePrice(distance, 28));
+              document.getElementById('hatchbackPrice').textContent = Math.floor(calculatePrice(distance, 30));
+              document.getElementById('suvPrice').textContent = Math.floor(calculatePrice(distance, 35));
+            });
+        });
+    });
+
+    document.querySelectorAll('.ride-option').forEach(option => {
+      option.addEventListener('click', function () {
+        document.getElementById('rideOptions').style.display = 'none';
+        document.getElementById('searchingMsg').style.display = 'block';
+
+        fetch('create_ride_request.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: `passenger_id=${passengerId}&source=${encodeURIComponent(sourceText)}&destination=${encodeURIComponent(destinationText)}`
+        })
+        .then(res => res.json())
+        .then(data => {
+          rideRequestId = data.ride_request_id;
+          startPolling();
+        });
+      });
+    });
+
+    function startPolling() {
+      pollingInterval = setInterval(() => {
+        fetch(`check_driver_status.php?ride_request_id=${rideRequestId}`)
+          .then(res => res.json())
+          .then(data => {
+            if (data.status === 'booked') {
+              clearInterval(pollingInterval);
+              document.getElementById('searchingMsg').style.display = 'none';
+              document.getElementById('passengerFoundMsg').style.display = 'block';
+            }
+          });
+      }, 2000);
+    }
+
+    function calculateDistance(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = deg2rad(lat2 - lat1);
+      const dLon = deg2rad(lon2 - lon1);
+      const a = Math.sin(dLat/2) ** 2 +
+                Math.cos(deg2rad(lat1)) * Math.cos(deg2rad(lat2)) * Math.sin(dLon/2) ** 2;
+      return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    }
+
+    function calculatePrice(distance, rate) {
+      return distance * rate;
+    }
+
+    function deg2rad(deg) {
+      return deg * (Math.PI / 180);
+    }
+  </script>
+</body>
+</html>

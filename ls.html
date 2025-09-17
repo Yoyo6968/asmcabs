@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASMcabs</title>
+    <link rel="stylesheet" href="styles/nav.css">
+
+    <style>
+
+        body{
+            font-family: Verdana, Geneva, Tahoma, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: rgb(25, 25, 25);
+            
+        }
+
+        .main{
+            animation: slide-up 1s ease-in-out;
+        }
+
+        @keyframes slide-up {
+        from {
+            transform: translateY(100%);
+        }
+        to {
+            transform: translateY(0);
+        }
+        }
+
+        .greet{
+            display: flex;
+            justify-content: center;
+            margin-top: 5%;
+            color: gold;
+        }
+
+        .links{
+            text-decoration: none;
+            color: rgb(255, 255, 255);
+            transition: color 0.2s;
+            width: 100%;
+        }
+        .links:hover{
+            color: rgb(208, 179, 37);
+            text-decoration: underline;     
+        }
+
+        .screens{
+            display: flex;
+            flex-direction: column;
+        }
+
+
+        .plogin, .psignup, .dlogin, .dsignup{
+            display: flex;
+            justify-content: center;
+            margin-top: 5%;
+        }
+        @media screen and (min-width: 900px){
+            body{
+                overflow-y: hidden;
+                overflow-x: hidden;
+            }
+            .screens{
+                flex-direction: row;
+                height: 100vh;
+            }
+            .left, .right{
+                width: 100%;
+                height: auto;
+                text-align: center;
+                margin-top: 10%;
+            }
+            .plogin, .psignup, .dlogin, .dsignup{
+                display: flex;
+                width: 100%;
+                height: auto;
+                margin-top: 7%;
+            }
+            h2{
+                font-size: 2em;
+            }
+
+        }
+
+    </style>
+</head>
+<body>
+    <div class="main">
+    <div class="greet">
+        <h1>Welcome</h1>
+    </div>
+    <div class="screens">
+        <div class="left">
+        <div class="plogin">
+            <h2><a class="links" href="plogin.html">Login as a passenger →</a></h2>
+        </div>
+        
+
+        <div class="psignup">
+            <h2><a class="links" href="psignup.html">Signup as a passenger →</a></h2>
+        </div>
+        </div>
+
+        <div class="right">
+            <div class="dlogin">
+                <h2><a class="links" href="dlogin.html">Login as a driver →</a></h2>
+            </div>
+
+            <div class="dsignup">
+                <h2><a class="links" href="dsignup.html">Signup as a driver →</a></h2>
+            </div>
+        </div>
+    </div>
+    </div>
+</body>
+
+<script>
+    fetch('navbar.html')
+        .then(response => response.text())
+        .then(data => {
+            document.body.insertAdjacentHTML('afterbegin', data);
+        });
+</script>
+<script>
+        function ShowSidebar(){
+            const sidebar = document.querySelector('.sidebar')
+            sidebar.style.display='flex'
+        }
+
+        function HideSidebar(){
+        const sidebar = document.querySelector('.sidebar')
+            sidebar.style.display='none' 
+        }    
+    </script>
+</html>
+

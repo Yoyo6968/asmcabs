@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AVH cabs</title>
+    <link rel="stylesheet" href="styles/nav.css">
+    <style>
+        body{
+            margin: 0;
+            padding: 0;
+            background-color: beige;
+            color: rgb(0, 0, 0);
+            font-family: Verdana, Geneva, Tahoma, sans-serif;
+        }
+        .privacy{
+            margin-left: 5%;
+            margin-top: 5%;
+        }
+
+        p{
+            font-size: 1rem;
+        }
+        h1{
+            margin-top: 2%;
+        }
+        h2{
+            font-size: 1.12rem;
+        }
+
+        .main{
+            animation: slide-up 0.5s ease-in-out;
+        }
+
+        @keyframes slide-up {
+        from {
+            transform: translateY(100%);
+        }
+        to {
+            transform: translateY(0);
+        }
+        }
+    </style>
+</head>
+    <body>
+        <div class="main">
+        <h1 align="center">Privacy</h1>
+        <br>
+        <hr>
+        <div class="privacy">
+            <p>
+                <h2>1. Introduction</h2>
+                <p>&emsp;&emsp;&emsp;♦ This Privacy Policy outlines how we collect, use, and protect your personal information when you use our cab booking website.</p>
+                <br>
+                <h2>2. Information We Collect:</h2>
+                <p>&emsp;&emsp;&emsp;♦ We collect essential user data, including name, contact details, location, and payment information, solely for the purpose of providing cab services.</p>
+                <br>
+                <h2>3. How We Use Your Information:</h2>
+                <p>&emsp;&emsp;&emsp;♦ Your data is used to facilitate cab bookings, improve service quality, and communicate important updates. We do not sell or share your information with third parties.</p>
+                <br>
+                <h2>4. Payment Security:</h2>
+                <p>&emsp;&emsp;&emsp;♦ We employ industry-standard security measures to safeguard your payment details during transactions. Our payment gateway adheres to strict security protocols.</p>
+                <br>
+                <h2>5. Location Data:</h2>
+                <p>&emsp;&emsp;&emsp;♦ Location information is utilized for efficient cab dispatch and tracking. It is stored securely and only accessed for operational purposes.</p>
+                <br>
+                <h2>6. Cookies and Analytics:</h2>
+                <p>&emsp;&emsp;&emsp;♦ We use cookies to enhance your browsing experience and employ analytics tools for website improvement. These tools do not collect personally identifiable information.</p>
+                <br>
+                <h2>6. Third-Party Integrations:</h2>
+                <p>&emsp;&emsp;&emsp;♦ Some features may involve third-party services. We ensure these partners adhere to privacy standards and recommend reviewing their privacy policies.</p>
+                <br>
+                <h2>7. User Control and Access:</h2>
+                <p>&emsp;&emsp;&emsp;♦ You have the right to access, update, or delete your personal information. Account settings provide options for managing data pferences.</p>
+                <br>
+                <h2>8. Communication pferences:</h2>
+                <p>&emsp;&emsp;&emsp;♦ We may send service-related notifications or promotional messages. You can opt-out of promotional communications while retaining essential service updates.</p>
+                <br>
+                <h2>9. Data Retention:</h2>
+                <p>&emsp;&emsp;&emsp;♦ We retain your data for the duration necessary to fulfill the intended purpose. After this period, your information is securely deleted.</p>
+                <br>
+                <h2>10. Children's Privacy:</h2>
+                <p>&emsp;&emsp;&emsp;♦ Our services are intended for users aged 18 and above. We do not knowingly collect information from children.</p>
+                <br>
+                <h2>11. Contact Information:</h2>
+                <p>&emsp;&emsp;&emsp;♦ For privacy-related queries or concerns, contact our Data Protection Officer at </p>
+            </p>
+            <br><br><br>
+        </div>
+        </div>
+    </body>    
+<script>
+        fetch('navbar.html')
+            .then(response => response.text())
+            .then(data => {
+                document.body.insertAdjacentHTML('afterbegin', data);
+            });
+    </script>
+    <script>
+        function ShowSidebar(){
+            const sidebar = document.querySelector('.sidebar')
+            sidebar.style.display='flex'
+        }
+
+        function HideSidebar(){
+        const sidebar = document.querySelector('.sidebar')
+            sidebar.style.display='none' 
+        }    
+    </script>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Driver Dashboard - ASMcabs</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * {
+      padding: 0;
+      margin: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    #map {
+      height: 100vh;
+      width: 100%;
+    }
+
+    .formblock {
+      position: absolute;
+      width: 300px;
+      top: 10vh;
+      left: 10px;
+      background-color: white;
+      padding: 15px;
+      border-radius: 8px;
+      z-index: 1000;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .formblock h2 {
+      margin-bottom: 10px;
+    }
+    
+    .leaflet-routing-container {
+      background: rgba(255, 255, 255, 0.6) !important;
+      box-shadow: none !important;
+      border: none !important;
+      backdrop-filter: blur(6px);
+    }
+
+    .leaflet-routing-alt {
+      background: transparent !important;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    button {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 10px;
+      width: 100%;
+      border-radius: 5px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    .passenger-info, .earnings {
+      margin-top: 15px;
+      font-size: 14px;
+    }
+
+    .earnings p, .passenger-info p {
+      margin: 6px 0;
+    }
+
+    .passenger-option {
+      padding: 10px;
+      border: 1px solid #c4c4c4;
+      border-radius: 5px;
+      margin-bottom: 5px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .passenger-option:hover {
+      background-color: lightgray;
+    }
+  </style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<div class="formblock">
+  <h2>Available Passengers</h2>
+
+  <div id="passengerList">Loading ride requests...</div>
+
+  <div class="passenger-info">
+    <p>Passenger Count: <span id="passenger-count">0</span></p>
+    <p>Estimated Fare: <span id="booking-price">₹0</span></p>
+    <p>Driver's Difference: <span id="driver-difference">₹0</span></p>
+  </div>
+
+  <button id="acceptTripBtn" disabled>Accept Trip</button>
+
+  <div class="earnings">
+    <p>Today's Earnings: <span id="todayEarnings">₹0</span></p>
+    <p>Daily Balance: <span id="dailyBalance">₹0</span></p>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.min.js"></script>
+
+<script>
+  const map = L.map('map').setView([19.0760, 72.8777], 12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  let routingControl = null;
+  let totalEarnings = 0;
+  let selectedPassenger = null;
+
+  // Fetch pending ride requests from the server
+  function loadRideRequests() {
+    fetch('get_pending_requests.php')
+      .then(res => res.json())
+      .then(data => {
+        const container = document.getElementById('passengerList');
+        container.innerHTML = '';
+
+        if (data.length === 0) {
+          container.innerHTML = '<p>No pending ride requests.</p>';
+          return;
+        }
+
+        data.forEach(request => {
+          const box = document.createElement('div');
+          box.className = 'passenger-option';
+          box.innerHTML = `
+            <p><strong>Passenger ID:</strong> ${request.passenger_id}</p>
+            <p><strong>From:</strong> ${request.source}</p>
+            <p><strong>To:</strong> ${request.destination}</p>
+            <button onclick="selectPassenger(${request.id}, '${request.source_lat}', '${request.source_lon}', ${request.fare})">Select Ride</button>
+          `;
+          container.appendChild(box);
+        });
+      });
+  }
+
+  // Handle passenger selection
+  function selectPassenger(rideId, lat, lon, fare) {
+    selectedPassenger = { rideId, lat, lon, fare };
+    document.getElementById('acceptTripBtn').disabled = false;
+    updateBookingDetails(fare);
+    showRouteToPassenger(lat, lon);
+  }
+
+  // Update the booking details (fare, driver's difference)
+  function updateBookingDetails(fare) {
+    document.getElementById('passenger-count').innerText = 1;  // One passenger selected
+    document.getElementById('booking-price').innerText = `₹${fare}`;
+    document.getElementById('driver-difference').innerText = `₹20`;  // Example driver difference
+  }
+
+  // Show route to the selected passenger
+  function showRouteToPassenger(lat, lon) {
+    const driverLocation = [19.0760, 72.8777]; // Driver's current location (can be dynamic)
+    if (routingControl) {
+      map.removeControl(routingControl);
+    }
+
+    routingControl = L.Routing.control({
+      waypoints: [
+        L.latLng(driverLocation),
+        L.latLng(lat, lon)
+      ],
+      routeWhileDragging: false,
+      createMarker: () => null // Disable markers
+    }).addTo(map);
+  }
+
+  // Accept the trip and update earnings
+  document.getElementById('acceptTripBtn').onclick = () => {
+    if (selectedPassenger) {
+      fetch('accept_ride.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `ride_request_id=${selectedPassenger.rideId}`
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          alert(`Trip accepted for Passenger ID: ${selectedPassenger.rideId}`);
+          totalEarnings += parseFloat(selectedPassenger.fare); // Ensure fare is a number
+          document.getElementById('todayEarnings').innerText = `₹${totalEarnings}`;
+          document.getElementById('dailyBalance').innerText = `₹${totalEarnings}`;
+          
+          // Disable button and reset state after acceptance
+          document.getElementById('acceptTripBtn').disabled = true;
+          document.getElementById('acceptTripBtn').innerText = "Trip Accepted";
+          selectedPassenger = null;
+
+          loadRideRequests();  // Refresh the passenger list
+        } else {
+          alert("Failed to accept the ride.");
+        }
+      });
+    }
+  };
+
+  loadRideRequests();
+  setInterval(loadRideRequests, 5000); // Refresh every 5 seconds
+</script>
+
+</body>
+</html>

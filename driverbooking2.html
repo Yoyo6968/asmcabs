@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Driver Dashboard - ASMcabs</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * {
+      padding: 0;
+      margin: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    #map {
+      height: 100vh;
+      width: 100%;
+    }
+
+    .formblock {
+      position: absolute;
+      width: 300px;
+      top: 10vh;
+      left: 10px;
+      background-color: white;
+      padding: 15px;
+      border-radius: 8px;
+      z-index: 1000;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .formblock h2 {
+      margin-bottom: 10px;
+    }
+    
+    .leaflet-routing-container {
+    background: rgba(255, 255, 255, 0.6) !important;
+    box-shadow: none !important;
+    border: none !important;
+    backdrop-filter: blur(6px);
+  }
+
+  .leaflet-routing-alt {
+    background: transparent !important;
+  }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    button {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 10px;
+      width: 100%;
+      border-radius: 5px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    .passenger-info, .earnings {
+      margin-top: 15px;
+      font-size: 14px;
+    }
+
+    .earnings p, .passenger-info p {
+      margin: 6px 0;
+    }
+
+    .passenger-option {
+      padding: 10px;
+      border: 1px solid #c4c4c4;
+      border-radius: 5px;
+      margin-bottom: 5px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .passenger-option:hover {
+      background-color: lightgray;
+    }
+
+  </style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<div class="formblock">
+  <h2>Available Passengers</h2>
+
+  <div id="passengerList"></div>
+
+  <div class="passenger-info">
+    <p>Passenger Count: <span id="passenger-count">0</span></p>
+    <p>Estimated Fare: <span id="booking-price">₹0</span></p>
+    <p>Driver's Difference: <span id="driver-difference">₹0</span></p>
+  </div>
+
+  <button id="acceptTripBtn" disabled>Accept Trip</button>
+
+  <div class="earnings">
+    <p>Today's Earnings: <span id="todayEarnings">₹0</span></p>
+    <p>Daily Balance: <span id="dailyBalance">₹0</span></p>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.min.js"></script>
+
+<script>
+  const map = L.map('map').setView([19.0760, 72.8777], 12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  let routingControl = null;
+  let totalEarnings = 0;
+  let selectedPassenger = null;
+
+  // Generate random passenger locations
+  function generateRandomPassengers() {
+    const passengers = [];
+    for (let i = 0; i < 5; i++) {
+      const lat = 19.0760 + Math.random() * 0.05;
+      const lng = 72.8777 + Math.random() * 0.05;
+      const name = `Passenger ${i + 1}`;
+      const fare = Math.floor(Math.random() * (300 - 100 + 1)) + 100;
+      passengers.push({ name, location: [lat, lng], fare });
+      
+      // Place markers for passengers on the map
+      L.marker([lat, lng])
+        .addTo(map)
+        .bindPopup(`<b>${name}</b><br>Fare: ₹${fare}`)
+        .on('click', () => selectPassenger({ name, location: [lat, lng], fare }));
+    }
+
+    return passengers;
+  }
+
+  // Handle passenger selection
+  function selectPassenger(passenger) {
+    selectedPassenger = passenger;
+    document.getElementById('acceptTripBtn').disabled = false;
+    updateBookingDetails(passenger);
+    showRouteToPassenger(passenger.location);
+  }
+
+  function updateBookingDetails(passenger) {
+    document.getElementById('passenger-count').innerText = 1;  // One passenger selected
+    document.getElementById('booking-price').innerText = `₹${passenger.fare}`;
+    document.getElementById('driver-difference').innerText = `₹20`;  // Example driver difference
+  }
+
+  document.getElementById('acceptTripBtn').onclick = () => {
+    if (selectedPassenger) {
+      alert(`Trip accepted for ${selectedPassenger.name}`);
+      totalEarnings += selectedPassenger.fare;
+      document.getElementById('todayEarnings').innerText = `₹${totalEarnings}`;
+      document.getElementById('dailyBalance').innerText = `₹${totalEarnings}`;
+      selectedPassenger = null;
+      document.getElementById('acceptTripBtn').disabled = true;
+      generateRandomPassengers(); // Refresh the passenger list
+    }
+  };
+
+  function showRouteToPassenger(location) {
+    const driverLocation = [19.0760, 72.8777]; // Driver's current location
+    if (routingControl) {
+      map.removeControl(routingControl);
+    }
+
+    routingControl = L.Routing.control({
+      waypoints: [
+        L.latLng(driverLocation),
+        L.latLng(location)
+      ],
+      routeWhileDragging: false,
+      createMarker: () => null // Disable markers
+    }).addTo(map);
+  }
+
+  // Initial fetch of passengers
+  generateRandomPassengers();
+</script>
+
+</body>
+</html>
